@@ -56,8 +56,7 @@ research Output/markdown/*.md
 research Output/pdf/*.pdf
 !research Output/templates/
 
-# Temporary/test files
+# Temporary/generated files (test_*.py is tracked on purpose)
 _tem_skeleton.md
 _generate_*.py
-test_*.py
 test_*.pdf
