@@ -1,0 +1,56 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+# Least privilege: the smoke test never writes to the repository.
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      # The project declares Python >= 3.9 (see setup.py / pyproject.toml).
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install locked dependencies
+        # Never installs anything from an unlocked resolution.
+        run: uv sync --frozen --python 3.11
+
+      - name: Compile Python sources
+        # Exclude .venv so only repository code is compiled.
+        run: .venv/bin/python -m compileall -q . -x '(\.venv|site-packages)'
+
+      - name: Import key modules (no API keys required)
+        # Import-time code does not call get_api_key(); placeholder config.yaml
+        # and .env.example are sufficient, so no real credentials are needed.
+        run: |
+          .venv/bin/python - <<'PY'
+          from src.config import load_config
+          from src.server.skill_router import UnifiedSkillRouter
+          from src.server.mcp_server import ExaMCPServer
+          from src.core.researcher import InvestmentResearcher
+          from src.core.valuation import ValuationMethods
+          from src.core.freshness import DataFreshnessChecker
+          from src.core.validator import DataValidator
+          from src.search.exa_searcher import StockSearcher
+          from src.export.exporter import ReportExporter
+          from src.claude_skill import search_stock
+
+          assert isinstance(load_config(), dict), "config.yaml should load as a dict"
+          print("smoke test: key modules imported and config parsed")
+          PY
