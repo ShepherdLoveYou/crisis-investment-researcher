@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+# Runtime dependencies stay in requirements.txt (the single source of truth).
+# This shim lets uv produce a real uv.lock without duplicating version specs.
+[project]
+name = "crisis-investment-researcher"
+version = "0.3.0"
+description = "Crisis Investment Researcher — Exa-powered research with dual MD+PDF export"
+requires-python = ">=3.9"
+dynamic = ["dependencies"]
+
+[tool.setuptools.dynamic]
+dependencies = {file = ["requirements.txt"]}
